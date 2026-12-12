@@ -10,9 +10,11 @@ public class Player : MonoBehaviour
     public float jumpForce;
     public float velocityRun;
 
+
     // El objeto que gira con el ratón; lo usamos para saber hacia dónde es "delante"
     public GameObject pivotCamera;
     public CameraPlayer cameraPlayer;
+    public Inventory inventory;
 
     private Rigidbody rb;
     private Collider col;
@@ -24,6 +26,7 @@ public class Player : MonoBehaviour
     private bool isRun;
 
     private GameObject objectInteract;
+    private GameObject equipItem;
 
 
     // ───────────── CICLO DE VIDA ─────────────
@@ -98,7 +101,7 @@ public class Player : MonoBehaviour
     public void OnJump(InputAction.CallbackContext context)
     {
         // Solo saltamos si la tecla se ha pulsado Y estamos tocando el suelo
-        if (context.performed && EnSuelo())
+        if (context.performed && inGround())
         {
             // Un empujón hacia arriba de golpe
             rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
@@ -110,7 +113,11 @@ public class Player : MonoBehaviour
         if (context.performed && objectInteract != null)
         {
             Debug.Log("Interactúo con: " + objectInteract.name);
+            if (objectInteract.CompareTag("Object"))
+            {
+                pickObject();
 
+            }
         }
     }
 
@@ -131,7 +138,7 @@ public class Player : MonoBehaviour
     // ───────────── COMPROBACIONES ─────────────
 
     // Comprueba si hay suelo justo debajo de los pies
-    bool EnSuelo()
+    bool inGround()
     {
         // Lanzamos un rayo hacia abajo desde un poquito por encima de los pies
         // (si lo lanzáramos desde fuera del collider, podría empezar dentro del suelo y no detectarlo)
@@ -139,5 +146,25 @@ public class Player : MonoBehaviour
 
         // Si el rayo toca algo en 0.3 de distancia, estamos en el suelo
         return Physics.Raycast(origin, Vector3.down, 0.3f);
+    }
+
+
+    // ----------- Acciones -----------------
+
+    public void pickObject()
+    {
+        // 1. Del objeto real que vemos, cogemos su componente con los datos
+        Item pickup = objectInteract.GetComponent<Item>();
+
+        if (pickup != null)
+        {
+            // 2. Le pasamos su ItemData al inventario
+            if (inventory.pickObject(pickup.data))
+            {
+                // 3. Si se guardó, quitamos el objeto del mundo
+                Destroy(objectInteract);
+                objectInteract = null;
+            }
+        }
     }
 }

@@ -1,0 +1,64 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+public class Inventory : MonoBehaviour
+{
+    public int maxCapacity = 10;
+    public event Action transportWithHands;
+
+    private Dictionary<string, int> objects = new Dictionary<string, int>();
+    private List<ItemData> tools = new List<ItemData>();
+
+    public bool pickObject(ItemData item)
+    {
+        if (item.type.Equals(ItemData.ItemType.Object))
+        {
+            if (objects.ContainsKey(item.nameId))
+            {
+                if ((objects[item.nameId] + 1) * item.size <= maxCapacity)
+                {
+                    objects[item.nameId]++; // Si ya existe, sumamos 1 a la cantidad
+                    return true;
+                }
+                else
+                {
+                    Debug.Log("Espacio lleno");
+                    return false;
+                }
+            }
+            else
+            {
+                if (item.size <= maxCapacity)
+                {
+                    objects.Add(item.nameId, 1); // Si es nuevo, lo agregamos con cantidad 1
+                    return true;
+                }
+                else
+                {
+                    signalTransportWithHands();
+                    return false;
+                }
+            }
+        }
+        else if (item.type.Equals(ItemData.ItemType.Tool))
+        {
+            if (tools.Contains(item))
+            {
+                Debug.Log("Ya lo tienes");
+                return false;
+            }
+            else
+            {
+                tools.Add(item);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public void signalTransportWithHands()
+    {
+        transportWithHands?.Invoke();
+    }
+}

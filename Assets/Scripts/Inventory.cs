@@ -68,7 +68,7 @@ public class Inventory : MonoBehaviour
         return false;
     }
 
-    public void signalTransportWithHands()
+    private void signalTransportWithHands()
     {
         transportWithHands?.Invoke();
     }

@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: Aceituna
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   nameId: olive
-  size: 1
+  size: 20
   type: 1
   prefab: {fileID: 2894924038557840680, guid: fbf363515b096fb4ea76239f08e39762, type: 3}

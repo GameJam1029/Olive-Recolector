@@ -167,4 +167,20 @@ public class Player : MonoBehaviour
             }
         }
     }
+
+    public void OnChangeTool(InputAction.CallbackContext context)
+    {
+        if (!context.performed) return;
+
+        float scroll = context.ReadValue<float>();
+
+        if (scroll > 0)
+        {
+            inventory.OnChangeToolUp();
+        }
+        else if (scroll < 0)
+        {
+            inventory.OnChangeToolDown();
+        }
+    }
 }

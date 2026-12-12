@@ -6,6 +6,8 @@ public class Inventory : MonoBehaviour
 {
     public int maxCapacity = 10;
     public event Action transportWithHands;
+    public ItemData currentTool;
+    private int iTool;
 
     private Dictionary<string, int> objects = new Dictionary<string, int>();
     private List<ItemData> tools = new List<ItemData>();
@@ -56,6 +58,7 @@ public class Inventory : MonoBehaviour
             else
             {
                 tools.Add(item);
+                if (currentTool == null) currentTool = item;
                 Debug.Log("Herramienta guardada: " + item.nameId); // DEBUG
                 return true;
             }
@@ -68,5 +71,34 @@ public class Inventory : MonoBehaviour
     public void signalTransportWithHands()
     {
         transportWithHands?.Invoke();
+    }
+
+    public void OnChangeToolUp()
+    {
+        if (tools.Count > 0)
+        {
+            iTool--;
+            if (iTool < 0)
+            {
+                iTool = tools.Count - 1;
+            }
+            currentTool = tools[iTool];
+            Debug.Log("Herramienta Seleccionada " + currentTool); // DEBUG
+
+        }
+    }
+
+    public void OnChangeToolDown()
+    {
+        if (tools.Count > 0)
+        {
+            iTool++;
+            if (iTool > tools.Count - 1)
+            {
+                iTool = 0;
+            }
+            currentTool = tools[iTool];
+            Debug.Log("Herramienta Seleccionada " + currentTool); // DEBUG
+        }
     }
 }

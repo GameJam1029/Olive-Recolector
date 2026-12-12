@@ -10,9 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 799678064a1113140a36962ed248fe7d, type: 3}
-  m_Name: Tool
+  m_Name: Tool1
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  nameId: 
+  nameId: tool1
   size: 0
-  type: 1
-  prefab: {fileID: 0}
+  type: 0
+  prefab: {fileID: 2894924038557840680, guid: fbf363515b096fb4ea76239f08e39762, type: 3}

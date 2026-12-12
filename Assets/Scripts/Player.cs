@@ -113,7 +113,7 @@ public class Player : MonoBehaviour
         if (context.performed && objectInteract != null)
         {
             Debug.Log("Interactúo con: " + objectInteract.name);
-            if (objectInteract.CompareTag("Object"))
+            if (objectInteract.CompareTag("Objeto"))
             {
                 pickObject();
 

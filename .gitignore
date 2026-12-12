@@ -1,0 +1,13 @@
+# Ignorar todo en la raíz por defecto
+/*
+
+# Mantener el propio archivo .gitignore
+!.gitignore
+
+# Mantener únicamente las carpetas esenciales de Unity
+!/Assets/
+!/Packages/
+!/ProjectSettings/
+
+# Opcional: descomenta la siguiente línea si usas sistema de archivos o herramientas que dependen de UserSettings
+# !/UserSettings/

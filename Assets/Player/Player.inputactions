@@ -3,7 +3,7 @@
     "name": "Player",
     "maps": [
         {
-            "name": "Movimiento",
+            "name": "Player",
             "id": "aa64afee-2e74-439e-aef2-06ec5a1b471a",
             "actions": [
                 {
@@ -14,6 +14,16 @@
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": true,
+                    "priority": 0
+                },
+                {
+                    "name": "Interactuar",
+                    "type": "Button",
+                    "id": "b43e110b-47a7-4c1d-a6da-88a3e692217e",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
                     "priority": 0
                 },
                 {
@@ -92,6 +102,17 @@
                     "action": "Moverse",
                     "isComposite": false,
                     "isPartOfComposite": true
+                },
+                {
+                    "name": "",
+                    "id": "5c771d24-64e3-489f-92df-c9961561fa13",
+                    "path": "<Keyboard>/e",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Interactuar",
+                    "isComposite": false,
+                    "isPartOfComposite": false
                 },
                 {
                     "name": "",

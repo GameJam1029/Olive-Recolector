@@ -3,23 +3,30 @@ using UnityEngine.InputSystem;
 
 public class Player : MonoBehaviour
 {
+    // ───────────── VARIABLES ─────────────
+
     // Velocidad al andar, velocidad al correr y fuerza del salto (se ajustan en el Inspector)
     public float velocity;
     public float jumpForce;
     public float velocityRun;
 
-    private Rigidbody rb;
-
     // El objeto que gira con el ratón; lo usamos para saber hacia dónde es "delante"
     public GameObject pivotCamera;
+    public CameraPlayer cameraPlayer;
 
-    // Dice si ahora mismo tenemos pulsado el botón de correr
-    private bool isRun;
+    private Rigidbody rb;
+    private Collider col;
 
     // Las teclas de movimiento (WASD) convertidas en un par de números
     private Vector2 moveInput;
 
-    private Collider col;
+    // Dice si ahora mismo tenemos pulsado el botón de correr
+    private bool isRun;
+
+    private GameObject objectInteract;
+
+
+    // ───────────── CICLO DE VIDA ─────────────
 
     void Awake()
     {
@@ -27,6 +34,42 @@ public class Player : MonoBehaviour
         rb = GetComponent<Rigidbody>();
         col = GetComponent<Collider>();
     }
+
+    void OnEnable()
+    {
+        cameraPlayer.seeEvent += detectObject;
+        cameraPlayer.unSeeEvent += unDetectObject;
+    }
+
+    void OnDisable()
+    {
+        cameraPlayer.seeEvent -= detectObject;
+        cameraPlayer.unSeeEvent -= unDetectObject;
+    }
+
+    public void FixedUpdate()
+    {
+        Vector3 direction;
+
+        // Sacamos hacia dónde mira la cámara, pero sin la parte de arriba/abajo
+        // para que el personaje no intente volar ni hundirse en el suelo
+        Vector3 forward = pivotCamera.transform.forward; forward.y = 0; forward.Normalize();
+        Vector3 right = pivotCamera.transform.right; right.y = 0; right.Normalize();
+
+        // W/S nos mueven hacia delante o atrás de la cámara, A/D hacia los lados
+        direction = forward * moveInput.y + right * moveInput.x;
+
+        // Elegimos la velocidad según si estamos corriendo o andando
+        float speed = isRun ? velocityRun : velocity;
+        Vector3 vel = direction * speed;
+
+        // Mantenemos la velocidad vertical tal cual, para no romper la gravedad ni el salto
+        vel.y = rb.linearVelocity.y;
+        rb.linearVelocity = vel;
+    }
+
+
+    // ───────────── INPUT ─────────────
 
     // El Input System llama a esto cada vez que pulsamos o soltamos WASD
     public void OnMove(InputAction.CallbackContext context)
@@ -51,27 +94,6 @@ public class Player : MonoBehaviour
         }
     }
 
-    public void FixedUpdate()
-    {
-        Vector3 direction;
-
-        // Sacamos hacia dónde mira la cámara, pero sin la parte de arriba/abajo
-        // para que el personaje no intente volar ni hundirse en el suelo
-        Vector3 forward = pivotCamera.transform.forward; forward.y = 0; forward.Normalize();
-        Vector3 right = pivotCamera.transform.right; right.y = 0; right.Normalize();
-
-        // W/S nos mueven hacia delante o atrás de la cámara, A/D hacia los lados
-        direction = forward * moveInput.y + right * moveInput.x;
-
-        // Elegimos la velocidad según si estamos corriendo o andando
-        float speed = isRun ? velocityRun : velocity;
-        Vector3 vel = direction * speed;
-
-        // Mantenemos la velocidad vertical tal cual, para no romper la gravedad ni el salto
-        vel.y = rb.linearVelocity.y;
-        rb.linearVelocity = vel;
-    }
-
     // Se llama al pulsar Espacio
     public void OnJump(InputAction.CallbackContext context)
     {
@@ -82,6 +104,31 @@ public class Player : MonoBehaviour
             rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
         }
     }
+
+    public void OnInteract(InputAction.CallbackContext context)
+    {
+        if (context.performed && objectInteract != null)
+        {
+            Debug.Log("Interactúo con: " + objectInteract.name);
+
+        }
+    }
+
+
+    // ───────────── EVENTOS DE LA CÁMARA ─────────────
+
+    public void detectObject(GameObject obj)
+    {
+        objectInteract = obj;
+    }
+
+    public void unDetectObject()
+    {
+        objectInteract = null;
+    }
+
+
+    // ───────────── COMPROBACIONES ─────────────
 
     // Comprueba si hay suelo justo debajo de los pies
     bool EnSuelo()

@@ -18,6 +18,7 @@ public class Player : MonoBehaviour
 
     private Rigidbody rb;
     private Collider col;
+    private bool handMode;
 
     // Las teclas de movimiento (WASD) convertidas en un par de números
     private Vector2 moveInput;
@@ -25,7 +26,11 @@ public class Player : MonoBehaviour
     // Dice si ahora mismo tenemos pulsado el botón de correr
     private bool isRun;
 
+    // Hacia dónde mira la cámara sin la parte vertical; se actualiza en FixedUpdate
+    private Vector3 forward;
+
     private GameObject objectInteract;
+    private GameObject objecHandModeInteract;
     private GameObject equipItem;
 
 
@@ -42,12 +47,14 @@ public class Player : MonoBehaviour
     {
         cameraPlayer.seeEvent += detectObject;
         cameraPlayer.unSeeEvent += unDetectObject;
+        inventory.transportWithHands += TransportWithHands;
     }
 
     void OnDisable()
     {
         cameraPlayer.seeEvent -= detectObject;
         cameraPlayer.unSeeEvent -= unDetectObject;
+        inventory.transportWithHands -= TransportWithHands;
     }
 
     public void FixedUpdate()
@@ -56,7 +63,7 @@ public class Player : MonoBehaviour
 
         // Sacamos hacia dónde mira la cámara, pero sin la parte de arriba/abajo
         // para que el personaje no intente volar ni hundirse en el suelo
-        Vector3 forward = pivotCamera.transform.forward; forward.y = 0; forward.Normalize();
+        forward = pivotCamera.transform.forward; forward.y = 0; forward.Normalize();
         Vector3 right = pivotCamera.transform.right; right.y = 0; right.Normalize();
 
         // W/S nos mueven hacia delante o atrás de la cámara, A/D hacia los lados
@@ -69,6 +76,12 @@ public class Player : MonoBehaviour
         // Mantenemos la velocidad vertical tal cual, para no romper la gravedad ni el salto
         vel.y = rb.linearVelocity.y;
         rb.linearVelocity = vel;
+
+        if (handMode)
+        {
+            objecHandModeInteract.transform.position = transform.position + forward * 1.5f + Vector3.up * 0.5f;
+
+        }
     }
 
 
@@ -110,10 +123,11 @@ public class Player : MonoBehaviour
 
     public void OnInteract(InputAction.CallbackContext context)
     {
+        if (handMode) return;
         if (context.performed && objectInteract != null)
         {
             Debug.Log("Interactúo con: " + objectInteract.name);
-            if (objectInteract.CompareTag("Object"))
+            if (objectInteract.CompareTag("Objeto"))
             {
                 pickObject();
 
@@ -165,6 +179,67 @@ public class Player : MonoBehaviour
                 Destroy(objectInteract);
                 objectInteract = null;
             }
+        }
+    }
+
+    public void OnChangeTool(InputAction.CallbackContext context)
+    {
+        if (!context.performed) return;
+
+        float scroll = context.ReadValue<float>();
+
+        if (scroll > 0)
+        {
+            inventory.OnChangeToolUp();
+        }
+        else if (scroll < 0)
+        {
+            inventory.OnChangeToolDown();
+        }
+    }
+
+    public void TransportWithHands()
+    {
+        GameObject original = objectInteract;
+
+        objecHandModeInteract = Instantiate(original, transform.position, transform.rotation);
+        Destroy(original);
+        objectInteract = null;
+        handMode = true;
+
+        // La copia no debe chocar con el jugador ni ser detectada por la cámara
+        foreach (Collider c in objecHandModeInteract.GetComponentsInChildren<Collider>())
+            c.enabled = false;
+
+        Rigidbody r = objecHandModeInteract.GetComponent<Rigidbody>();
+        if (r != null) r.isKinematic = true;
+    }
+
+    public void DropObject()
+    {
+        if (!handMode) return;
+
+        // Lo dejamos delante del jugador, usando el forward que calcula FixedUpdate
+        objecHandModeInteract.transform.position = transform.position + forward * 2f + Vector3.up * 0.5f;
+
+        // Volvemos a activar lo que desactivamos al cogerlo
+        foreach (Collider c in objecHandModeInteract.GetComponentsInChildren<Collider>())
+            c.enabled = true;
+
+        Rigidbody r = objecHandModeInteract.GetComponent<Rigidbody>();
+        if (r != null) r.isKinematic = false;
+
+        // Salimos del modo coger
+        objecHandModeInteract = null;
+        handMode = false;
+        Debug.Log("ObjetoDropeado");
+    }
+
+    public void OnDrop(InputAction.CallbackContext context)
+    {
+        if (context.performed)
+        {
+            DropObject();
         }
     }
 }

@@ -129,6 +129,8 @@ public static class OliveSystemAutoBootstrap
         }
 
         fernandoPlayer.gameObject.tag = "Player";
+        // Ajuste de salto moderado (con masa 70, 480 da ~2.4m de altura; 2000 daba ~41m).
+        fernandoPlayer.jumpForce = 480f;
 
         // Cargamos prefabs 3D e iconos PNG
         GameObject olivePrefab = Resources.Load<GameObject>(OliveResourceName);
@@ -727,7 +729,7 @@ public static class OliveSystemAutoBootstrap
         part.transform.localPosition = localPos;
         part.transform.localScale = localScale;
         part.GetComponent<Renderer>().sharedMaterial = woodMat;
-        DisableComponents<Collider>(part);
+        // Conserva su BoxCollider ajustado exactamente a la tabla de madera.
     }
 
     private static Vector3 FindSupportSurface(Vector3 rayOrigin, Collider preferredCollider, float fallbackY)
@@ -759,21 +761,39 @@ public static class OliveSystemAutoBootstrap
         body.transform.localPosition = new Vector3(0f, 0.18f, 0f);
         body.transform.localScale = new Vector3(0.16f, 0.18f, 0.16f);
         body.GetComponent<Renderer>().sharedMaterial = glassMat;
-        DisableComponents<Collider>(body);
+        ReplaceWithMeshCollider(body);
 
         GameObject neck = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         neck.transform.SetParent(bottle.transform, false);
         neck.transform.localPosition = new Vector3(0f, 0.40f, 0f);
         neck.transform.localScale = new Vector3(0.06f, 0.08f, 0.06f);
         neck.GetComponent<Renderer>().sharedMaterial = glassMat;
-        DisableComponents<Collider>(neck);
+        ReplaceWithMeshCollider(neck);
 
         GameObject cork = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         cork.transform.SetParent(bottle.transform, false);
         cork.transform.localPosition = new Vector3(0f, 0.50f, 0f);
         cork.transform.localScale = new Vector3(0.055f, 0.03f, 0.055f);
         cork.GetComponent<Renderer>().sharedMaterial = corkMat;
-        DisableComponents<Collider>(cork);
+        ReplaceWithMeshCollider(cork);
+    }
+
+    private static void ReplaceWithMeshCollider(GameObject obj)
+    {
+        Collider existing = obj.GetComponent<Collider>();
+        if (existing != null)
+        {
+            existing.enabled = false;
+            Object.Destroy(existing);
+        }
+
+        MeshFilter mf = obj.GetComponent<MeshFilter>();
+        if (mf != null && mf.sharedMesh != null)
+        {
+            MeshCollider mc = obj.AddComponent<MeshCollider>();
+            mc.sharedMesh = mf.sharedMesh;
+            mc.convex = false;
+        }
     }
 
     private static void PlaceDisplayToolOnGround(
@@ -790,7 +810,9 @@ public static class OliveSystemAutoBootstrap
         GameObject tool = Object.Instantiate(prefab, groundPos, baseRot, parent);
         tool.name = $"Decor_{prefab.name}";
         tool.transform.localScale *= scaleMultiplier;
-        DisableComponents<Collider>(tool);
+
+        // Añadimos MeshCollider exacto a la malla de la herramienta decorativa del expositor.
+        AddTightMeshColliders(tool);
 
         // Subimos la herramienta lo exacto para que su base descanse sobre el suelo sin hundirse ni flotar.
         Bounds b = GetCombinedBounds(tool);

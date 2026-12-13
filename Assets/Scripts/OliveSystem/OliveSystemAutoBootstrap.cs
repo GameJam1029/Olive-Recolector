@@ -559,9 +559,10 @@ public static class OliveSystemAutoBootstrap
         Collider shopCollider = shopParent.GetComponent<Collider>();
         Vector3 right = shopParent.right;
 
-        Material glassMat = CreateSimpleMaterial("M_BottleGlass", new Color(0.28f, 0.45f, 0.14f));
-        Material corkMat = CreateSimpleMaterial("M_BottleCork", new Color(0.62f, 0.44f, 0.25f));
-        Material woodMat = CreateSimpleMaterial("M_RackWood", new Color(0.45f, 0.30f, 0.16f));
+        Material templateMat = shopParent.GetComponentInChildren<Renderer>()?.sharedMaterial;
+        Material glassMat = CreateSimpleMaterial("M_BottleGlass", new Color(0.28f, 0.45f, 0.14f), templateMat);
+        Material corkMat = CreateSimpleMaterial("M_BottleCork", new Color(0.62f, 0.44f, 0.25f), templateMat);
+        Material woodMat = CreateSimpleMaterial("M_RackWood", new Color(0.45f, 0.30f, 0.16f), templateMat);
 
         // 1. Botellas en el mostrador: encontramos la tabla del mostrador y la CENTRAMOS
         //    entre sus bordes interior y exterior, situando 3 botellas separadas cerca de la esquina.
@@ -820,10 +821,34 @@ public static class OliveSystemAutoBootstrap
         tool.transform.position += Vector3.up * deltaY;
     }
 
-    private static Material CreateSimpleMaterial(string name, Color color)
+    /// <summary>
+    /// Crea un material URP seguro para Builds clonando un material ya usado en la escena
+    /// (así el shader URP/Lit nunca se elimina al compilar el .exe ni sale rosa).
+    /// </summary>
+    private static Material CreateSimpleMaterial(string name, Color color, Material urpTemplate = null)
     {
+        Material mat;
+        if (urpTemplate != null)
+        {
+            mat = new Material(urpTemplate) { name = name };
+            if (mat.HasProperty("_BaseMap")) mat.SetTexture("_BaseMap", null);
+            if (mat.HasProperty("_MainTex")) mat.SetTexture("_MainTex", null);
+            if (mat.HasProperty("_BumpMap")) mat.SetTexture("_BumpMap", null);
+            if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", color);
+            mat.color = color;
+            return mat;
+        }
+
+        Shader shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Universal Render Pipeline/Simple Lit");
+        if (shader != null)
+        {
+            mat = new Material(shader) { name = name, color = color };
+            if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", color);
+            return mat;
+        }
+
         GameObject temp = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-        Material mat = new Material(temp.GetComponent<Renderer>().sharedMaterial) { name = name, color = color };
+        mat = new Material(temp.GetComponent<Renderer>().sharedMaterial) { name = name, color = color };
         Object.Destroy(temp);
         return mat;
     }

@@ -6,6 +6,12 @@ public class PivotCamera : MonoBehaviour
     // Qué tan rápido gira la cámara con el ratón (más alto = más sensible)
     [SerializeField] private float sensibilidad = 0.15f;
 
+    public float Sensibilidad
+    {
+        get => sensibilidad;
+        set => sensibilidad = Mathf.Clamp(value, 0.02f, 1f);
+    }
+
     // Guardamos hacia dónde estamos mirando: X es arriba/abajo, Y es izquierda/derecha
     private float rotacionX = 0f;
     private float rotacionY = 0f;
